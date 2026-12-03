@@ -1,0 +1,29 @@
+<?php
+
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/dashboard', function () {
+    return redirect()->route('pages.index');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/search', [PageController::class, 'search'])->name('pages.search');
+    Route::get('/trash', [PageController::class, 'trash'])->name('pages.trash');
+    Route::patch('/trash/{id}', [PageController::class, 'restore'])->name('pages.restore');
+    Route::delete('/trash/{id}', [PageController::class, 'forceDelete'])->name('pages.forceDelete');
+    Route::patch('/pages/{page}/favorite', [PageController::class, 'favorite'])->name('pages.favorite');
+
+    Route::resource('pages', PageController::class)->except(['create', 'edit']);
+});
+
+require __DIR__.'/auth.php';

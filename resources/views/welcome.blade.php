@@ -11,7 +11,7 @@
             background: #161513; color: #ece9e2;
             font-family: 'Segoe UI', system-ui, sans-serif;
         }
-        .batik { background: #2a2418 url('{{ asset('images/batik.jpg') }}') center / 420px; }
+        .batik { background: #2a2418 url('{{ asset('images/batik.jpg') }}') center / cover no-repeat; }
         main { display: flex; align-items: center; justify-content: center; padding: 2rem; }
         form { width: 100%; max-width: 20rem; }
         h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 2rem; }

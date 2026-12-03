@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ImageController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/pages/{page}/favorite', [PageController::class, 'favorite'])->name('pages.favorite');
     Route::post('/pages/{page}/cover', [PageController::class, 'updateCover'])->name('pages.cover');
     Route::delete('/pages/{page}/cover', [PageController::class, 'destroyCover'])->name('pages.cover.destroy');
+    Route::post('/pages/{page}/image', [ImageController::class, 'store'])->name('pages.image');
 
     Route::resource('pages', PageController::class)->except(['create', 'edit']);
 });

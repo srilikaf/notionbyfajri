@@ -37,6 +37,12 @@ html.dark {
 .dark aside .hover\:bg-gray-200:hover {
     background: #2f2f2f;
 }
+.dark aside .text-gray-600 {
+    color: #b4b4b4;
+}
+.dark aside .text-gray-500 {
+    color: #9b9b9b;
+}
 
 .dark main input {
     background-color: transparent;
@@ -46,7 +52,7 @@ html.dark {
     background: #252525;
 }
 
-/* Editor */
+/* Editor mode gelap */
 .dark .ce-toolbar__plus,
 .dark .ce-toolbar__settings-btn {
     color: #d4d4d4;
@@ -73,10 +79,30 @@ html.dark {
     background: #2e4a66;
 }
 
-/* Teks sidebar lebih jelas di mode gelap */
-.dark aside .text-gray-600 {
-    color: #b4b4b4;
+/* Kutipan, kode, tabel, gambar */
+.dark .cdx-input,
+.dark .ce-code__textarea {
+    background: #252525;
+    border-color: #3a3a3a;
+    color: #e5e5e5;
 }
-.dark aside .text-gray-500 {
-    color: #9b9b9b;
+.dark .tc-wrap {
+    --color-background: #252525;
+    --color-border: #3a3a3a;
+    --color-text-secondary: #999999;
+}
+.dark .tc-popover {
+    --color-background: #252525;
+    --color-border: #3a3a3a;
+}
+.dark .tc-add-row:hover,
+.dark .tc-add-column:hover,
+.dark .tc-row--selected,
+.dark .tc-cell--selected {
+    background: #333333;
+}
+.dark .cdx-button {
+    background: #252525;
+    border-color: #3a3a3a;
+    color: #d4d4d4;
 }

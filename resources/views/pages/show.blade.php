@@ -41,7 +41,7 @@
                class="w-24 p-0 text-5xl border-0 focus:ring-0">
 
         <input id="page-title" value="{{ $page->title }}" maxlength="255"
-               class="w-full mt-3 p-0 text-4xl font-bold border-0 focus:ring-0">
+                class="w-full mt-3 px-0 py-1 text-4xl font-bold leading-normal border-0 focus:ring-0">
 
         <textarea id="page-content" class="hidden">{{ $page->content }}</textarea>
         <div id="editor" class="mt-6"></div>

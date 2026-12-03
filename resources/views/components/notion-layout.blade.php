@@ -31,44 +31,65 @@
 </head>
 <body class="font-sans antialiased text-gray-800 bg-white">
     <div class="flex h-screen">
-        <aside class="w-64 shrink-0 flex flex-col bg-gray-50 border-r">
-            <a href="{{ route('pages.index') }}" class="px-4 py-3 font-bold">notionbyfajri</a>
+        <aside class="sb">
+            <a href="{{ route('pages.index') }}" class="sb-brand">
+                <span class="sb-avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                <span class="min-w-0">
+                    <span class="block truncate font-semibold">notionbyfajri</span>
+                    <span class="sb-muted block truncate text-xs">{{ auth()->user()->name }}</span>
+                </span>
+            </a>
 
-            <div class="px-2 text-sm text-gray-600">
-                <a href="{{ route('pages.search') }}" class="block px-2 py-1 rounded hover:bg-gray-200">🔍 Cari</a>
-                <a href="{{ route('pages.trash') }}" class="block px-2 py-1 rounded hover:bg-gray-200">🗑️ Tempat Sampah</a>
+            <div class="px-2 space-y-0.5">
+                <a href="{{ route('pages.search') }}"
+                   class="sb-item {{ request()->routeIs('pages.search') ? 'sb-active' : '' }}">
+                    <svg class="sb-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                    Cari
+                </a>
+                <a href="{{ route('pages.trash') }}"
+                   class="sb-item {{ request()->routeIs('pages.trash') ? 'sb-active' : '' }}">
+                    <svg class="sb-icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+                    Tempat Sampah
+                </a>
                 <form method="POST" action="{{ route('pages.store') }}">
                     @csrf
-                    <button class="w-full text-left px-2 py-1 rounded hover:bg-gray-200">+ Halaman Baru</button>
+                    <button class="sb-item">
+                        <svg class="sb-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                        Halaman Baru
+                    </button>
                 </form>
             </div>
 
-            <nav class="flex-1 overflow-y-auto p-2">
+            <nav class="flex-1 overflow-y-auto px-2 pb-3">
                 @if ($favorites->isNotEmpty())
-                    <p class="px-2 text-xs font-semibold text-gray-400">FAVORIT</p>
+                    <p class="sb-label">Favorit</p>
                     @foreach ($favorites as $fav)
                         <a href="{{ route('pages.show', $fav->id) }}"
-                           class="block truncate rounded px-2 py-1 text-sm hover:bg-gray-200">
-                            {{ $fav->icon }} {{ $fav->title }}
+                           class="sb-item {{ $activeId === $fav->id ? 'sb-active' : '' }}">
+                            <span>{{ $fav->icon }}</span>
+                            <span class="truncate">{{ $fav->title }}</span>
                         </a>
                     @endforeach
                 @endif
 
-                <p class="mt-3 px-2 text-xs font-semibold text-gray-400">HALAMAN</p>
+                <p class="sb-label">Halaman</p>
                 <x-page-tree :pages="$tree->get(0, collect())" :tree="$tree"
                              :active-id="$activeId" :open-ids="$openIds" />
             </nav>
 
-            <div class="border-t p-3 text-sm">
-                <button type="button" class="mb-2 block"
+            <div class="sb-footer">
+                <button type="button" class="sb-item"
                         onclick="const dark = document.documentElement.classList.toggle('dark');
-                                try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}">
-                    🌓 Ganti tema
+                                 try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}">
+                    <svg class="sb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg>
+                    Ganti tema
                 </button>
-                <p class="truncate">{{ auth()->user()->name }}</p>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button class="text-gray-500 hover:text-red-600">Keluar</button>
+                    <button class="sb-item">
+                        <svg class="sb-icon" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>
+                        Keluar
+                    </button>
                 </form>
             </div>
         </aside>

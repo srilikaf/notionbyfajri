@@ -4,7 +4,7 @@ import List from "@editorjs/list";
 import ImageTool from "@editorjs/image";
 import Quote from "@editorjs/quote";
 import CodeTool from "@editorjs/code";
-import Table from "@editorjs/table";
+import ColorTable from "./color-table";
 
 const root = document.getElementById("page-editor");
 
@@ -107,7 +107,7 @@ if (root) {
             },
             quote: { class: Quote, inlineToolbar: true },
             code: CodeTool,
-            table: { class: Table, inlineToolbar: true },
+            table: { class: ColorTable, inlineToolbar: true },
         },
         onChange: scheduleSave,
     });

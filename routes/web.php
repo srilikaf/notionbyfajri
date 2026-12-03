@@ -6,7 +6,9 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return auth()->check()
+        ? redirect()->route('pages.index')
+        : view('welcome');
 });
 
 Route::get('/dashboard', function () {

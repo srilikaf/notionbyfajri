@@ -20,6 +20,13 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name') }}</title>
     <style>[x-cloak] { display: none !important; }</style>
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        } catch (e) {}
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans antialiased text-gray-800 bg-white">
@@ -53,6 +60,11 @@
             </nav>
 
             <div class="border-t p-3 text-sm">
+                <button type="button" class="mb-2 block"
+                        onclick="const dark = document.documentElement.classList.toggle('dark');
+                                try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}">
+                    🌓 Ganti tema
+                </button>
                 <p class="truncate">{{ auth()->user()->name }}</p>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

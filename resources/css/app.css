@@ -14,3 +14,69 @@
     font-size: 1.25rem;
     font-weight: 600;
 }
+
+/* Dark mode */
+html.dark {
+    color-scheme: dark;
+}
+.dark body {
+    background: #191919;
+    color: #d4d4d4;
+}
+
+.dark aside {
+    background: #202020;
+}
+.dark aside,
+.dark aside div,
+.dark main .border-t,
+.dark main .divide-y > * {
+    border-color: #2f2f2f;
+}
+.dark aside .bg-gray-200,
+.dark aside .hover\:bg-gray-200:hover {
+    background: #2f2f2f;
+}
+
+.dark main input {
+    background-color: transparent;
+    color: #e5e5e5;
+}
+.dark main a.hover\:bg-gray-50:hover {
+    background: #252525;
+}
+
+/* Editor */
+.dark .ce-toolbar__plus,
+.dark .ce-toolbar__settings-btn {
+    color: #d4d4d4;
+}
+.dark .ce-toolbar__plus:hover,
+.dark .ce-toolbar__settings-btn:hover {
+    background: #2f2f2f;
+}
+.dark .ce-popover,
+.dark .ce-inline-toolbar {
+    --color-background: #252525;
+    --color-text-primary: #e5e5e5;
+    --color-text-secondary: #999999;
+    --color-border: #3a3a3a;
+    --color-border-icon: #3a3a3a;
+    --color-background-item-hover: #333333;
+}
+.dark .cdx-search-field {
+    background: #2f2f2f;
+    border-color: #3a3a3a;
+}
+.dark .ce-block--selected .ce-block__content,
+.dark ::selection {
+    background: #2e4a66;
+}
+
+/* Teks sidebar lebih jelas di mode gelap */
+.dark aside .text-gray-600 {
+    color: #b4b4b4;
+}
+.dark aside .text-gray-500 {
+    color: #9b9b9b;
+}

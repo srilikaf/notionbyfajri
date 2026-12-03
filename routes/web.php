@@ -22,6 +22,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/trash/{id}', [PageController::class, 'restore'])->name('pages.restore');
     Route::delete('/trash/{id}', [PageController::class, 'forceDelete'])->name('pages.forceDelete');
     Route::patch('/pages/{page}/favorite', [PageController::class, 'favorite'])->name('pages.favorite');
+    Route::post('/pages/{page}/cover', [PageController::class, 'updateCover'])->name('pages.cover');
+    Route::delete('/pages/{page}/cover', [PageController::class, 'destroyCover'])->name('pages.cover.destroy');
 
     Route::resource('pages', PageController::class)->except(['create', 'edit']);
 });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Page;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class PageController extends Controller
@@ -109,6 +110,35 @@ class PageController extends Controller
     public function forceDelete(Request $request, int $id)
     {
         $request->user()->pages()->onlyTrashed()->findOrFail($id)->forceDelete();
+
+        return back();
+    }
+
+    public function updateCover(Request $request, Page $page)
+    {
+        $this->checkOwner($request, $page);
+        $request->validate(['cover' => 'required|image|max:2048']);
+
+        $old = $page->cover;
+        $page->forceFill([
+            'cover' => $request->file('cover')->store('covers', 'public'),
+        ])->save();
+
+        if ($old) {
+            Storage::disk('public')->delete($old);
+        }
+
+        return back();
+    }
+
+    public function destroyCover(Request $request, Page $page)
+    {
+        $this->checkOwner($request, $page);
+
+        if ($page->cover) {
+            Storage::disk('public')->delete($page->cover);
+            $page->forceFill(['cover' => null])->save();
+        }
 
         return back();
     }

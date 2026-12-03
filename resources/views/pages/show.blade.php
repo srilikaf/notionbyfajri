@@ -1,6 +1,32 @@
 <x-notion-layout>
+    @if ($page->cover)
+        <img src="{{ asset('storage/'.$page->cover) }}" alt="Cover" class="w-full h-52 object-cover">
+    @endif
+
+    <div class="max-w-3xl mx-auto px-8 pt-4 flex items-center gap-4 text-sm text-gray-400">
+        <form method="POST" action="{{ route('pages.cover', $page) }}" enctype="multipart/form-data">
+            @csrf
+            <label class="cursor-pointer hover:text-gray-600">
+                🖼️ {{ $page->cover ? 'Ganti cover' : 'Tambah cover' }}
+                <input type="file" name="cover" accept="image/*" class="hidden" onchange="this.form.submit()">
+            </label>
+        </form>
+
+        @if ($page->cover)
+            <form method="POST" action="{{ route('pages.cover.destroy', $page) }}">
+                @csrf
+                @method('DELETE')
+                <button class="hover:text-red-600">Hapus cover</button>
+            </form>
+        @endif
+
+        @error('cover')
+            <span class="text-red-600">{{ $message }}</span>
+        @enderror
+    </div>
+
     <div id="page-editor" data-url="{{ route('pages.update', $page) }}"
-         class="max-w-3xl mx-auto px-8 py-12">
+         class="max-w-3xl mx-auto px-8 py-6">
 
         <div class="flex justify-end items-center gap-4 text-sm">
             <span id="save-status" class="text-gray-400"></span>

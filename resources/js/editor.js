@@ -4,7 +4,7 @@ import List from "@editorjs/list";
 import ImageTool from "@editorjs/image";
 import Quote from "@editorjs/quote";
 import CodeTool from "@editorjs/code";
-import ColorTable from "./color-table";
+import ColorTable from './text-table';
 
 const root = document.getElementById("page-editor");
 

@@ -20,13 +20,17 @@ const COLORS = {
 };
 
 const CSS = `
-.ftable { padding: 8px 0; }
-.ftable-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 12px; }
-.ftable-bar button { padding: 3px 8px; border: 1px solid #777; border-radius: 4px; cursor: pointer; }
-.ftable-bar .ftable-dot { width: 20px; height: 20px; padding: 0; border-radius: 50%; }
+.ftable { padding: 4px 0; }
+.ftable-bar { display: flex; gap: 4px; min-height: 28px; margin-bottom: 4px; font-size: 12px; visibility: hidden; }
+.ftable:focus-within .ftable-bar { visibility: visible; }
+.ftable-bar button, .ftable-panel button { padding: 3px 10px; border: 1px solid rgba(128,128,128,.4); border-radius: 6px; cursor: pointer; }
+.ftable-bar button.aktif { border-color: #d99a1e; }
+.ftable-panel { display: flex; flex-wrap: wrap; gap: 6px; max-width: 260px; margin-bottom: 8px; font-size: 12px; }
+.ftable-panel:empty, .ftable:not(:focus-within) .ftable-panel { display: none; }
+.ftable-panel .ftable-dot { width: 22px; height: 22px; padding: 0; border-radius: 50%; }
 .ftable-scroll { overflow-x: auto; }
 .ftable table { table-layout: fixed; border-collapse: collapse; font-size: 14px; }
-.ftable td { vertical-align: top; border: 1px solid #777; }
+.ftable td { vertical-align: top; border: 1px solid rgba(128,128,128,.35); }
 .ftable td > div { min-height: 36px; padding: 7px 10px; outline: none; overflow-wrap: anywhere; }
 .ftable td:focus-within { box-shadow: inset 0 0 0 2px #d99a1e; }
 .ftable tr.ftable-head { font-weight: 600; }
@@ -88,43 +92,25 @@ export default class ColorTable {
         };
         this.row = 0;
         this.col = 0;
+        this.open = null;
     }
 
     render() {
         const wrapper = document.createElement("div");
         wrapper.className = "ftable";
 
-        const bar = document.createElement("div");
-        bar.className = "ftable-bar";
+        this.bar = document.createElement("div");
+        this.bar.className = "ftable-bar";
+        this.panel = document.createElement("div");
+        this.panel.className = "ftable-panel";
 
-        Object.entries(COLORS).forEach(([key, value]) => {
-            const dot = this.button(
-                "",
-                `Warna kolom: ${key || "tanpa warna"}`,
-                () => {
-                    this.data.colors[this.col] = key;
-                },
-            );
-            dot.className = "ftable-dot";
-            dot.dataset.color = key;
-            dot.style.background = value;
-            bar.append(dot);
+        ["Warna", "Kolom", "Baris"].forEach((name) => {
+            const button = this.button(name, () => {
+                this.open = this.open === name ? null : name;
+                this.drawPanel();
+            });
+            this.bar.append(button);
         });
-
-        bar.append(
-            this.button("← Geser", "Geser kolom ke kiri", () =>
-                this.moveColumn(-1),
-            ),
-            this.button("Geser →", "Geser kolom ke kanan", () =>
-                this.moveColumn(1),
-            ),
-            this.button("Lebarkan", "Lebarkan kolom", () => this.resize(40)),
-            this.button("Sempitkan", "Sempitkan kolom", () => this.resize(-40)),
-            this.button("+ Kolom", "Tambah kolom", () => this.addColumn()),
-            this.button("+ Baris", "Tambah baris", () => this.addRow()),
-            this.button("− Kolom", "Hapus kolom", () => this.removeColumn()),
-            this.button("− Baris", "Hapus baris", () => this.removeRow()),
-        );
 
         this.scroll = document.createElement("div");
         this.scroll.className = "ftable-scroll";
@@ -141,25 +127,68 @@ export default class ColorTable {
             );
         });
 
-        wrapper.append(bar, this.scroll);
+        wrapper.append(this.bar, this.panel, this.scroll);
         this.draw();
 
         return wrapper;
     }
 
-    button(label, title, action) {
+    button(label, action) {
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = label;
-        button.title = title;
+        // sel tetap aktif saat tombol diklik
         button.addEventListener("mousedown", (e) => e.preventDefault());
-        button.addEventListener("click", () => {
+        button.addEventListener("click", action);
+        return button;
+    }
+
+    // tombol yang mengubah tabel
+    change(label, action) {
+        return this.button(label, () => {
             this.sync();
             action();
             this.draw();
+            this.scroll
+                .querySelectorAll("tr")
+                [this.row]?.cells[this.col]?.firstChild.focus();
             this.block.dispatchChange();
         });
-        return button;
+    }
+
+    drawPanel() {
+        this.bar.childNodes.forEach((b) =>
+            b.classList.toggle("aktif", b.textContent === this.open),
+        );
+
+        let items = [];
+        if (this.open === "Warna") {
+            items = Object.entries(COLORS).map(([key, value]) => {
+                const dot = this.change("", () => {
+                    this.data.colors[this.col] = key;
+                });
+                dot.className = "ftable-dot";
+                dot.dataset.color = key;
+                dot.title = key || "tanpa warna";
+                dot.style.background = value;
+                return dot;
+            });
+        } else if (this.open === "Kolom") {
+            items = [
+                this.change("Tambah", () => this.addColumn()),
+                this.change("Hapus", () => this.removeColumn()),
+                this.change("← Geser", () => this.moveColumn(-1)),
+                this.change("Geser →", () => this.moveColumn(1)),
+                this.change("Lebarkan", () => this.resize(40)),
+                this.change("Sempitkan", () => this.resize(-40)),
+            ];
+        } else if (this.open === "Baris") {
+            items = [
+                this.change("Tambah", () => this.addRow()),
+                this.change("Hapus", () => this.removeRow()),
+            ];
+        }
+        this.panel.replaceChildren(...items);
     }
 
     draw() {

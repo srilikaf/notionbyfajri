@@ -27,6 +27,8 @@ const CSS = `
 .ftable-bar button.aktif { border-color: #d99a1e; }
 .ftable-panel { display: flex; flex-wrap: wrap; gap: 6px; max-width: 260px; margin-bottom: 8px; font-size: 12px; }
 .ftable-panel:empty, .ftable:not(:focus-within) .ftable-panel { display: none; }
+.ftable-panel button.aktif { border-color: #d99a1e; }
+.ftable-line { flex-basis: 100%; }
 .ftable-panel .ftable-dot { width: 22px; height: 22px; padding: 0; border-radius: 50%; }
 .ftable-scroll { overflow-x: auto; }
 .ftable table { table-layout: fixed; border-collapse: collapse; font-size: 14px; }
@@ -89,7 +91,12 @@ export default class ColorTable {
             content: content.map((row) => fill((i) => row[i] ?? "")),
             widths: fill((i) => data.widths?.[i] ?? 150),
             colors: fill((i) => data.colors?.[i] ?? ""),
+            rowColors: content.map((_, r) => data.rowColors?.[r] ?? ""),
+            cellColors: content.map((_, r) =>
+                fill((c) => data.cellColors?.[r]?.[c] ?? ""),
+            ),
         };
+        this.target = "Kolom";
         this.row = 0;
         this.col = 0;
         this.open = null;
@@ -163,16 +170,26 @@ export default class ColorTable {
 
         let items = [];
         if (this.open === "Warna") {
-            items = Object.entries(COLORS).map(([key, value]) => {
-                const dot = this.change("", () => {
-                    this.data.colors[this.col] = key;
+            const targets = ["Kolom", "Baris", "Sel"].map((name) => {
+                const button = this.button(name, () => {
+                    this.target = name;
+                    this.drawPanel();
                 });
+                button.classList.toggle("aktif", this.target === name);
+                return button;
+            });
+            const line = document.createElement("span");
+            line.className = "ftable-line";
+
+            const dots = Object.entries(COLORS).map(([key, value]) => {
+                const dot = this.change("", () => this.paint(key));
                 dot.className = "ftable-dot";
                 dot.dataset.color = key;
                 dot.title = key || "tanpa warna";
                 dot.style.background = value;
                 return dot;
             });
+            items = [...targets, line, ...dots];
         } else if (this.open === "Kolom") {
             items = [
                 this.change("Tambah", () => this.addColumn()),
@@ -209,8 +226,12 @@ export default class ColorTable {
 
             row.forEach((html, c) => {
                 const td = tr.insertCell();
-                td.style.background =
-                    COLORS[this.data.colors[c]] || "transparent";
+                // urutan: warna sel, lalu baris, lalu kolom
+                const key =
+                    this.data.cellColors[r][c] ||
+                    this.data.rowColors[r] ||
+                    this.data.colors[c];
+                td.style.background = COLORS[key] || "transparent";
 
                 const cell = document.createElement("div");
                 cell.contentEditable = "true";
@@ -232,6 +253,21 @@ export default class ColorTable {
         );
     }
 
+    paint(key) {
+        const { colors, rowColors, cellColors } = this.data;
+        if (this.target === "Sel") {
+            cellColors[this.row][this.col] = key;
+        } else if (this.target === "Baris") {
+            rowColors[this.row] = key;
+            cellColors[this.row].fill("");
+        } else {
+            colors[this.col] = key;
+            cellColors.forEach((row) => {
+                row[this.col] = "";
+            });
+        }
+    }
+
     resize(step) {
         this.data.widths[this.col] = Math.max(
             70,
@@ -247,6 +283,7 @@ export default class ColorTable {
         const swap = (list) =>
             ([list[from], list[to]] = [list[to], list[from]]);
         this.data.content.forEach(swap);
+        this.data.cellColors.forEach(swap);
         swap(this.data.widths);
         swap(this.data.colors);
         this.col = to;
@@ -255,22 +292,31 @@ export default class ColorTable {
     addColumn() {
         const at = this.col + 1;
         this.data.content.forEach((row) => row.splice(at, 0, ""));
+        this.data.cellColors.forEach((row) => row.splice(at, 0, ""));
         this.data.widths.splice(at, 0, 150);
         this.data.colors.splice(at, 0, "");
     }
 
     addRow() {
+        const at = this.row + 1;
         this.data.content.splice(
-            this.row + 1,
+            at,
             0,
             this.data.widths.map(() => ""),
         );
+        this.data.cellColors.splice(
+            at,
+            0,
+            this.data.widths.map(() => ""),
+        );
+        this.data.rowColors.splice(at, 0, "");
     }
 
     removeColumn() {
         if (this.data.widths.length === 1 || !confirm("Hapus kolom ini?"))
             return;
         this.data.content.forEach((row) => row.splice(this.col, 1));
+        this.data.cellColors.forEach((row) => row.splice(this.col, 1));
         this.data.widths.splice(this.col, 1);
         this.data.colors.splice(this.col, 1);
         this.col = 0;
@@ -280,6 +326,8 @@ export default class ColorTable {
         if (this.data.content.length === 1 || !confirm("Hapus baris ini?"))
             return;
         this.data.content.splice(this.row, 1);
+        this.data.cellColors.splice(this.row, 1);
+        this.data.rowColors.splice(this.row, 1);
         this.row = 0;
     }
 

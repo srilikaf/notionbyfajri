@@ -4,6 +4,7 @@ use App\Http\Controllers\ImageController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CalendarController;
 
 Route::get('/', function () {
     return auth()->check()
@@ -28,6 +29,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/pages/{page}/cover', [PageController::class, 'updateCover'])->name('pages.cover');
     Route::delete('/pages/{page}/cover', [PageController::class, 'destroyCover'])->name('pages.cover.destroy');
     Route::post('/pages/{page}/image', [ImageController::class, 'store'])->name('pages.image');
+
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+    Route::post('/calendar', [CalendarController::class, 'store'])->name('calendar.store');
+    Route::put('/calendar/{event}', [CalendarController::class, 'update'])->name('calendar.update');
+    Route::delete('/calendar/{event}', [CalendarController::class, 'destroy'])->name('calendar.destroy');
 
     Route::resource('pages', PageController::class)->except(['create', 'edit']);
 });

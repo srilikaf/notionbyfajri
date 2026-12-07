@@ -51,6 +51,11 @@
                     <svg class="sb-icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
                     Tempat Sampah
                 </a>
+                <a href="{{ route('calendar.index') }}"
+                class="sb-item {{ request()->routeIs('calendar.*') ? 'sb-active' : '' }}">
+                    <svg class="sb-icon" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+                    Kalender
+                </a>
                 <form method="POST" action="{{ route('pages.store') }}">
                     @csrf
                     <button class="sb-item">
